@@ -373,7 +373,7 @@ function build(l){const R=rng(l*977+5);L=l;th=TH[l];sprite();bgC=null;
     if(i%6===2)items.push({x:mx,y:my-4,k:['bolha','ima','coracao'][Math.floor(i/6+l)%3]});
     else if(l>=6&&R()<.18+l*.02){const s=my>300?-1:1;foes.push({x:mx,y:my+s*(gap/2+22),p:R()*6})}});
   total=coins.length;mid=gates[Math.floor(n/2)].x-sp/2;end=gates[n-1].x+420}
-function begin(l){tempo=l===BON?.155:.19;if(l===BON){build(19);boss=null;L=BON;buildBonus()}else build(l);dist=0;P={y:300,v:0,hp:3,inv:0,sh:0,mag:0,r:0,fl:0};st='ready';hold=.25;show('');hudUp();say(l===BON?'Fase bônus! Arraste o dedo para os lados!':l===9||l===19?'Pegue as estrelas para vencer o Ranzinzão!':'Fase '+(l+1)+'. '+th.n);music(1)}
+function begin(l){tempo=l===BON?.155:.19;if(l===BON){build(19);boss=null;L=BON;buildBonus()}else build(l);dist=0;P={y:300,v:0,hp:3,inv:0,sh:0,mag:0,r:0,fl:0};st='ready';hold=.25;show('');hudUp();say(l===BON?'Fase bônus! Segure e arraste para os lados!':l===9||l===19?'Pegue as estrelas para vencer o Ranzinzão!':'Fase '+(l+1)+'. '+th.n);music(1)}
 function rewind(){falls++;P.hp=3;P.v=0;P.y=300;P.inv=0;P.sh=0;P.mag=0;dist=cp;shots=[];stars=[];if(boss){boss.t=2.5;boss.st=1}st='ready';hold=.6;hudUp();say(['Vamos de novo!','Quase! Tente outra vez!','Você consegue!'][falls%3])}
 function flap(){if(st==='ready'){if(hold>0)return;st='play'}if(st!=='play'||L===BON)return;P.v=-345;P.fl=1;snd('flap')}
 function hurt(){if(P.inv>0)return;if(P.sh>0){P.sh=0;P.inv=1.3;P.v=-240;snd('pop');burst(PX,P.y,'#9fe0ff',14);return}
@@ -486,14 +486,15 @@ function buildBonus(){
   B.co.push({D:15+23*5+2.5,x:0,heart:1});
   B.mid=15+23*5-6;B.len=15+N*5+3;total=B.co.filter(c=>!c.heart).length}
 const obX=o=>o.mv?Math.sin(time*o.mv+o.p)*.72:o.x;
-function steer(cx){if(B&&L===BON)B.tx=Math.max(-.95,Math.min(.95,(cx/S-W/2)/hw()))}
+// segurar e arrastar: a fada anda o mesmo tanto que o dedo
+function dragBy(px){B.tx=Math.max(-.95,Math.min(.95,B.tx+px/S/hw()*1.2))}
 function bonusStep(dt){
   if(st==='party'){partyStep(dt);return}
-  if(st==='ready'){hold-=dt;B.tx=0;B.x=lerp(B.x,0,dt*4);return}
+  if(st==='ready'){hold-=dt;const o=B.x;B.x=lerp(B.x,Math.sin(time*2.2)*.5,dt*7);B.tx=B.x;B.vx=(B.x-o)/dt;return}
   if(st!=='play')return;
   const v=5.2+3.1*Math.min(1,B.d/B.len),was=B.d;B.d+=v*dt;P.inv-=dt;B.shake=Math.max(0,B.shake-dt);
   if(keyX.l!==keyX.r)B.tx=Math.max(-.95,Math.min(.95,B.tx+(keyX.r-keyX.l)*dt*2.6));
-  B.vx=(B.tx-B.x)*9;B.x+=B.vx*dt;
+  B.vx=(B.tx-B.x)*17;B.x+=B.vx*dt;
   if(!B.cp&&B.d>B.mid){B.cp=B.mid;snd('gift');say('Uau! Que rápida!')}
   for(const c of B.co)if(!c.got&&was<c.D-1&&B.d>=c.D-1&&Math.abs(c.x-B.x)<.36){c.got=1;
     if(c.heart){P.hp=Math.min(3,P.hp+1);snd('gift')}else{got++;snd('coin')}hudUp();const [x,y]=bp();pop(x,y-70,4,.45)}
@@ -561,7 +562,7 @@ function drawBonus(){
   // chegada: portal de estrelas
   const zf=B.len-B.d+1;const items=[...B.ob.map(o=>({o,z:o.D-B.d})),...B.co.filter(c=>!c.got).map(c=>({c,z:c.D-B.d}))].filter(q=>q.z>-.7&&q.z<30).sort((a,b)=>b.z-a.z);
   if(zf<30&&zf>-.6){const s=pr(zf),x=px(0,zf),y=py(zf);X.lineWidth=26*s;RB.forEach((q,i)=>{X.strokeStyle=q;X.beginPath();X.arc(x,y,(h*1.55-i*24)*s,Math.PI,0);X.stroke()});for(let i=0;i<7;i++){const a=Math.PI+i*Math.PI/6;X.fillStyle='#fff3b0';star(X,x+Math.cos(a)*h*1.62*s,y+Math.sin(a)*h*1.62*s,24*s,11*s);X.fill()}}
-  let drawn=0;const me=()=>{drawn=1;const [x,y]=bp(),eq=save.eq[save.who],kid=CH[save.who].kid,u=kid?98:86,le=Math.max(-.3,Math.min(.3,(B.vx||0)*.1));
+  let drawn=0;const me=()=>{drawn=1;const [x,y]=bp(),eq=save.eq[save.who],kid=CH[save.who].kid,u=kid?98:86,le=Math.max(-.3,Math.min(.3,(B.vx||0)*.08));
     X.fillStyle='rgba(60,20,90,.28)';X.beginPath();X.ellipse(W/2+B.x*h,PY+12,44,10,0,0,TAU);X.fill();
     for(let i=0;i<9;i++){const q=(time*2.2+i/9)%1;trailBit(X,{x:x-(B.vx||0)*q*14+Math.sin(i*7)*24*(1+q),y:y+4+q*110,z:7+q*10,k:eq.trail||'t-pó',l:1-q,m:1,n:i})}
     if(eq.pet)drawPetFly(X,eq.pet,x-78,y-60+Math.sin(time*4)*8,42);
@@ -572,7 +573,7 @@ function drawBonus(){
       if(o.mv)grumpy(x,y-r*1.05,r*1.05);else{const n=r*2.6;X.drawImage(bspr[o.s],x-n/2,y-r-n/2,n,n)}}X.globalAlpha=1});
   if(!drawn)me();
   fxDraw();X.restore();
-  if(st==='ready'){const x=W/2+Math.sin(time*2.4)*h*.7,y=PY+62;X.strokeStyle='#fff';X.lineWidth=7;X.lineJoin='round';[-1,1].forEach(d=>{const q=W/2+d*h*.98;X.beginPath();X.moveTo(q-d*14,y-18);X.lineTo(q,y-2);X.lineTo(q-d*14,y+14);X.stroke()});X.save();X.translate(x,y);X.fillStyle='#fff';X.strokeStyle='#a92f74';X.lineWidth=5;X.beginPath();X.roundRect(-10,-28,20,60,10);X.roundRect(-10,8,58,40,18);X.stroke();X.fill();X.restore()}
+  if(st==='ready'){const x=W/2+B.x*h,y=PY+58;X.strokeStyle='rgba(255,255,255,.6)';X.lineWidth=14;X.beginPath();X.moveTo(W/2-h*.62,y-2);X.lineTo(W/2+h*.62,y-2);X.stroke();X.fillStyle='rgba(255,255,255,.55)';circ(X,x,y-20,30+Math.sin(time*6)*3);X.fill();X.strokeStyle='#fff';X.lineWidth=4;X.stroke();X.strokeStyle='#fff';X.lineWidth=7;X.lineJoin='round';[-1,1].forEach(d=>{const q=W/2+d*h*.84;X.beginPath();X.moveTo(q-d*14,y-18);X.lineTo(q,y-2);X.lineTo(q-d*14,y+14);X.stroke()});X.save();X.translate(x,y);X.fillStyle='#fff';X.strokeStyle='#a92f74';X.lineWidth=5;X.beginPath();X.roundRect(-10,-28,20,60,10);X.roundRect(-10,8,58,40,18);X.stroke();X.fill();X.restore()}
   else{const w=W*.5,x=W*.25,y=-oy+82/S;X.fillStyle='rgba(255,255,255,.55)';X.beginPath();X.roundRect(x,y,w,9,5);X.fill();X.fillStyle='#ffe14a';X.beginPath();X.roundRect(x,y,Math.max(9,w*Math.min(1,B.d/B.len)),9,5);X.fill()}}
 
 /* ---------- festa: todo mundo dança ---------- */
@@ -687,8 +688,10 @@ function stage(cn,w,eq,o={}){const r=cn.getBoundingClientRect();if(!r.width)retu
   fairy(c,w,eq,{u,t:time+w,wave:o.wave,flap:Math.sin(time*5+w)})}
 
 /* ---------- toque e relógio ---------- */
-cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(st==='party'){pop(e.clientX/S,e.clientY/S-oy,15);snd('coin');return}flap();if(st==='play')steer(e.clientX)});
-cv.addEventListener('pointermove',e=>{if(st==='play'&&L===BON&&(e.buttons||e.pointerType==='mouse'))steer(e.clientX)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(st==='party'){pop(e.clientX/S,e.clientY/S-oy,15);snd('coin');return}if(L===BON&&cur===''){drag={id:e.pointerId,x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch(_){}}flap()});
+let drag=null;
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||L!==BON||cur!=='')return;const d=e.clientX-drag.x;drag.x=e.clientX;if(st==='ready')flap();if(st==='play')dragBy(d)});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{if(drag&&e.pointerId===drag.id)drag=null}));
 ['keydown','keyup'].forEach(n=>addEventListener(n,e=>{const k={ArrowLeft:'l',ArrowRight:'r'}[e.key];if(k){keyX[k]=n==='keydown'?1:0;if(n==='keydown'&&st==='ready'&&L===BON&&cur==='')flap()}}));
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 addEventListener('contextmenu',e=>e.preventDefault());
