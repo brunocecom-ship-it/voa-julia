@@ -1,5 +1,5 @@
 // Abre sem internet; com internet, busca sempre a versão nova
-const C='voa-julia-2',F=['./','manifest.webmanifest','icone-192.png','icone-512.png'];
+const C='voa-julia-3',F=['./','manifest.webmanifest','icone-192.png','icone-512.png','peerjs.min.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('voa-julia-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
