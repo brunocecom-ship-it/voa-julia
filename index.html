@@ -1033,7 +1033,7 @@ const auth=()=>!NET||NET.role==='host';
 function buildArena(){const on=!!NET;Z={arena:1,w:C2.ar,me:null,sn:[],food:[],ob:[],fl:[],fid:0,sid:0,ev:[],pw:0,go:0,t:0,z:1,cx:0,cy:0,best:6,cr:0,tick:0,ate:0,nt:0,msg:null,nf:Math.round(C2.ar*C2.ar/24000),riv:[]};total=0;
   if(on&&NET.role==='guest')return;
   Z.me=newSn({id:++Z.sid,who:on?NET.who:save.who,eq:save.eq[on?NET.who:save.who]||{},human:1,x:0,y:0,a:-Math.PI/2});Z.me.name=NOME[Z.me.who];Z.me.cor=corOf(Z.me.who);Z.sn.push(Z.me);
-  const o=[...BOTS].sort(()=>Math.random()-.5),n=on?11:17;for(let i=0;i<n;i++)Z.sn.push(newSn({id:++Z.sid,name:o[i][0],k:o[i][1],bot:1,sk:.35+Math.random()*.5,len:6+Math.floor(Math.random()*12)}));
+  const o=[...BOTS].sort(()=>Math.random()-.5),n=on?7:12;for(let i=0;i<n;i++)Z.sn.push(newSn({id:++Z.sid,name:o[i][0],k:o[i][1],bot:1,sk:.35+Math.random()*.5,len:6+Math.floor(Math.random()*12)}));
   for(let i=0;i<Z.nf;i++)addF();Z.ev=[]}
 function avisa(t){Z.msg={t,l:2.4}}
 
